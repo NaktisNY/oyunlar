@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuzey Hattı: Son 14 Gün | Naktis Oyunları</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090d14;
+      --bg-card: rgba(17, 25, 39, 0.78);
+      --border-ice: rgba(125, 211, 252, 0.18);
+      --accent-ice: #38bdf8;
+      --accent-amber: #f59e0b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top center, #132238 0%, #090d14 55%, #05080d 100%);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(9, 13, 20, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-ice);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 70px;
+    }
+
+    .brand {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand span {
+      color: var(--accent-ice);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-ice);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 90px 0 70px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-ice);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 1.5px;
+      margin-bottom: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p.subtitle {
+      max-width: 720px;
+      margin: 0 auto 32px;
+      font-size: 1.12rem;
+      color: var(--text-muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #04101a;
+      font-weight: 800;
+      font-size: 1.02rem;
+      padding: 15px 32px;
+      border-radius: 12px;
+      text-decoration: none;
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.32);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-ice);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 15px 26px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: var(--accent-ice);
+    }
+
+    /* Info Strip */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .spec-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-ice);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .spec-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .spec-value {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .spec-value.free {
+      color: #4ade80;
+    }
+
+    /* Sections */
+    section {
+      padding: 64px 0;
+    }
+
+    .section-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 28px;
+      border-radius: 4px;
+      background: var(--accent-ice);
+      display: inline-block;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      margin-bottom: 34px;
+      max-width: 680px;
+    }
+
+    /* Feature Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-ice);
+      border-radius: 16px;
+      padding: 26px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .card-icon {
+      font-size: 1.8rem;
+      margin-bottom: 14px;
+      display: inline-block;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #e0f2fe;
+    }
+
+    .card p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    /* Story Timeline */
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .story-step {
+      background: linear-gradient(160deg, rgba(17, 25, 39, 0.9), rgba(11, 18, 29, 0.75));
+      border: 1px solid var(--border-ice);
+      border-left: 3px solid var(--accent-amber);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .step-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--accent-amber);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .story-step h3 {
+      font-size: 1.18rem;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .story-step p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    /* Download & Install Box */
+    .download-box {
+      background: linear-gradient(135deg, rgba(14, 34, 58, 0.85), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .install-steps {
+      list-style: none;
+      margin-top: 16px;
+    }
+
+    .install-steps li {
+      position: relative;
+      padding-left: 28px;
+      margin-bottom: 10px;
+      font-size: 0.94rem;
+      color: #cbd5e1;
+    }
+
+    .install-steps li::before {
+      content: "❄";
+      position: absolute;
+      left: 0;
+      color: var(--accent-ice);
+    }
+
+    .download-cta {
+      text-align: center;
+      background: rgba(9, 13, 20, 0.55);
+      border: 1px solid var(--border-ice);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .download-cta p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    /* Future Games Placeholder */
+    .upcoming-box {
+      background: var(--bg-card);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-ice);
+      padding: 36px 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 40px;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .download-box {
+        grid-template-columns: 1fr;
+        padding: 24px;
+      }
+      .hero {
+        padding: 60px 0 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="brand">NAKTİS <span>OYUNLARI</span></a>
+      <nav class="nav-links">
+        <a href="#amac">Oyunun Amacı</a>
+        <a href="#hikaye">Hikâye</a>
+        <a href="#indir">İndir &amp; Kurulum</a>
+        <a href="#diger">Diğer Oyunlar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="badge">❄ Hayatta Kalma &amp; Tamircilik Simülasyonu</div>
+      <h1>KUZEY HATTI: SON 14 GÜN</h1>
+      <p class="subtitle">
+        Karlı dağ geçidinde tamircilik, modüler araç toplama ve hayatta kalmayı birleştiren hikâye odaklı simülasyon oyunu. Büyük fırtına gelmeden son konvoya yetiş.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://drive.google.com/file/d/16GSH21pxKiFUVZfhHOz3BrUPlXooJ3Um/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+          ⬇ Ücretsiz İndir (2.3 GB)
+        </a>
+        <a class="btn-secondary" href="#hikaye">
+          Hikâyeyi Keşfet
+        </a>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-box">
+          <div class="spec-label">Fiyat</div>
+          <div class="spec-value free">Ücretsiz</div>
+        </div>
+        <div class="spec-box">
+          <div class="spec-label">Dosya Boyutu</div>
+          <div class="spec-value">~2.3 GB</div>
+        </div>
+        <div class="spec-box">
+          <div class="spec-label">Platform</div>
+          <div class="spec-value">Windows PC</div>
+        </div>
+        <div class="spec-box">
+          <div class="spec-label">Oyun Modları</div>
+          <div class="spec-value">Hikâye + Serbest Mod</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Oyunun Amacı -->
+    <section id="amac">
+      <h2 class="section-title">Oyunun Amacı</h2>
+      <p class="section-desc">
+        Zaman daralıyor, sıcaklık her gece daha da düşüyor. Hayatta kalmak için hem ustanın garajını ayakta tut hem de kendi kaçış aracını fırtınaya hazırla.
+      </p>
+      <div class="cards-grid">
+        <div class="card">
+          <span class="card-icon">⏳</span>
+          <h3>14 Günlük Geri Sayım</h3>
+          <p>Büyük fırtına bölgeyi tamamen yaşanmaz hale getirmeden, 14. günün şafağında Güney Geçidi'nden geçecek son tahliye konvoyuna yetiş.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon">🔥</span>
+          <h3>Hayatta Kalma ve Isınma</h3>
+          <p>Gece düşen sıcaklıklara karşı ağaç kesip odun toplayarak kulübedeki sobayı yak; açlık, susuzluk, yorgunluk ve hipotermi riskini yönet.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon">🔧</span>
+          <h3>Tamircilik ve Ekonomi</h3>
+          <p>Mahsur kalanların kaçış araçlarını onarıp çekerek Kredi ve Ustalık Seviyesi kazan; garaja lift, akü şarjı, kaynak tezgahı ve parça depolama yükseltmeleri al.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon">🚙</span>
+          <h3>Kaçış Aracını Hazırla</h3>
+          <p>Bir yandan müşterilere yardım ederken bir yandan kendi aracını motor, kar/arazi lastiği, soğutma, elektrik ve yakıt açısından fırtınaya hazır hale getir.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hikâye -->
+    <section id="hikaye">
+      <h2 class="section-title">Hikâye</h2>
+      <p class="section-desc">
+        Her kararın bir bedeli var. Verdiğin sözler, onardığın kuleler ve feda ettiğin parçalar 14. günün sonunda kaderini belirleyecek.
+      </p>
+      <div class="story-grid">
+        <div class="story-step">
+          <span class="step-tag">Bölüm 1 • Başlangıç</span>
+          <h3>"Sessizlik"</h3>
+          <p>Dağ yolundaki tamirhanesi ve ahşap kulübesinde çalışan ustayı sert kış gecesinde vuran büyük elektrik ve iletişim çöküşü dış dünyayla bağları koparır; çığ ve tipi ana yolları kapatır.</p>
+        </div>
+        <div class="story-step">
+          <span class="step-tag">Bölüm 2 • İlerleyiş</span>
+          <h3>Çağrı ve Zor Kararlar</h3>
+          <p>Ertesi sabah telsizden gelen tahliye anonsuyla geri sayım başlar. Röle kulelerini onar, yerleşimlerden parça ve erzak topla; son sağlam radyatörü bir aileye mi vereceksin yoksa kendi aracına mı saklayacaksın?</p>
+        </div>
+        <div class="story-step">
+          <span class="step-tag">Bölüm 3 • Kırılma Noktası</span>
+          <h3>Yasak Orman Riski</h3>
+          <p>İlerleyen günlerde fırtınayı aşabilecek özel ve nadir motor parçasının ya da erişim kaydının, sınırları belli ve yoğun sisli Yasak Orman içindeki tesiste olduğu ortaya çıkar.</p>
+        </div>
+        <div class="story-step">
+          <span class="step-tag">Bölüm 4 • Final</span>
+          <h3>4 Farklı Son &amp; Serbest Mod</h3>
+          <p>14. gün tipisinde Güney Geçidi'ne yapılan son yolculuk kararlarına göre <strong>Mükemmel Son</strong>, <strong>Bencil Kurtuluş</strong>, <strong>Kışa Teslim</strong> veya <strong>Gizli Son</strong> ile biter; ardından Serbest Mod (Endless) ile devam edebilirsin.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- İndirme ve Kurulum -->
+    <section id="indir">
+      <div class="download-box">
+        <div>
+          <h2 class="section-title" style="margin-bottom: 12px;">Nasıl Kurulur?</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">
+            Oyun tamamen ücretsizdir ve doğrudan bilgisayarında çalışır.
+          </p>
+          <ul class="install-steps">
+            <li>Yandaki <strong>Google Drive ile İndir</strong> butonuna tıkla.</li>
+            <li>Dosya büyük olduğu için Google Drive "virüs taraması yapılamadı" uyarısı verirse <strong>Yine de indir</strong> seçeneğine bas.</li>
+            <li>İnen arşiv dosyasını (ZIP/RAR) bilgisayarında bir klasöre çıkart.</li>
+            <li>Klasör içindeki oyun çalıştırma dosyasını (<code>.exe</code>) açıp oynamaya başla.</li>
+          </ul>
+        </div>
+        <div class="download-cta">
+          <h3 style="margin-bottom: 16px; font-family: 'Rajdhani', sans-serif; font-size: 1.5rem;">KUZEY HATTI: SON 14 GÜN</h3>
+          <a class="btn-primary" style="width: 100%; justify-content: center;" href="https://drive.google.com/file/d/16GSH21pxKiFUVZfhHOz3BrUPlXooJ3Um/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+            ⬇ Google Drive ile İndir
+          </a>
+          <p>Boyut: ~2.3 GB • Windows PC • Ücretsiz Sürüm</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diğer Oyunlar -->
+    <section id="diger">
+      <h2 class="section-title">Diğer Oyunlar</h2>
+      <div class="upcoming-box">
+        <p>Yeni projeler geliştirme aşamasında. Yakında tüm Naktis oyunları burada yayınlanacak.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 Naktis Oyunları (NaktisNY) — Tüm hakları saklıdır.</p>
+    </div>
+  </footer>
+
+  <!-- Kar Yağışı Efekti -->
+  <script>
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, flakes = [];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    function initFlakes() {
+      flakes = [];
+      const count = Math.min(90, Math.floor(width / 15));
+      for (let i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.5 + 0.8,
+          d: Math.random() * 1.2 + 0.4,
+          drift: Math.random() * 0.6 - 0.3
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
+      ctx.beginPath();
+      for (let f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      update();
+      requestAnimationFrame(draw);
+    }
+
+    function update() {
+      for (let f of flakes) {
+        f.y += f.d;
+        f.x += f.drift;
+        if (f.y > height) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width) f.x = 0;
+        if (f.x < 0) f.x = width;
+      }
+    }
+
+    window.addEventListener('resize', () => { resize(); initFlakes(); });
+    resize();
+    initFlakes();
+    draw();
+  </script>
+</body>
+</html>
